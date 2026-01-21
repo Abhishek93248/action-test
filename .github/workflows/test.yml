@@ -1,0 +1,35 @@
+name: Create BrowserStack Session
+
+on:
+  workflow_dispatch:   # manual trigger
+  push:
+    branches: [ main ]
+
+jobs:
+  browserstack-session:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Create BrowserStack WebDriver Session
+        env:
+          BS_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+          BS_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+        run: |
+          curl -k -v \
+            -u "$BS_USERNAME:$BS_ACCESS_KEY" \
+            -X POST \
+            -H "Content-Type: application/json" \
+            -d '{
+              "desiredCapabilities": {
+                "browserName": "Chrome",
+                "bstack:options": {
+                  "os": "Windows",
+                  "osVersion": "10",
+                  "browserVersion": "120.0",
+                  "userName": "'"$BS_USERNAME"'",
+                  "accessKey": "'"$BS_ACCESS_KEY"'",
+                  "consoleLogs": "info"
+                }
+              }
+            }' \
+            https://hub-cloud.browserstack.com/wd/hub/session
